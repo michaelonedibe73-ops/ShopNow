@@ -267,13 +267,20 @@ main {
 }
 
 .category {
-  background: #f1f3f4;
-  color: #007185;
+  background: #e8f0fe; /* Light blue background */
+  color: #1a73e8;      /* Blue text */
+  font-weight: bold;   /* Make it bold */
+  border: 1px solid #d2e3fc; /* Subtle border */
   border-radius: 10px;
   padding: 26px 5px;
   text-align: center;
   font-size: 15px;
   cursor: pointer;
+  transition: 0.2s;
+}
+
+.category:hover {
+  background: #d2e3fc; /* Darker blue when tapped */
 }
 
 /* ---------- Product slider ---------- */
