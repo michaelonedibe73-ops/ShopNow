@@ -539,3 +539,4 @@ function initCheckout() {
 }
 
 initCheckout();
+updateLoginUI();
