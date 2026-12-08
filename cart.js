@@ -406,7 +406,7 @@ function updateLoginUI() {
   if (!loginLink) return;
 
   if (user) {
-    if (signInPrompt) signInPrompt.style.display = "none";
+    if (signInPrompt) signInPrompt.style.display = "none !important";
     loginLink.style.display = "none";
     userInfo.style.display = "block";
     userName.textContent = "Hi, " + user.name;
@@ -427,7 +427,7 @@ function updateLoginUI() {
       });
     }
   } else {
-    if (signInPrompt) signInPrompt.style.display = "block";
+    if (signInPrompt) signInPrompt.style.display = "block !important";
     loginLink.style.display = "inline-block";
     userInfo.style.display = "none";
     avatar.textContent = "";
