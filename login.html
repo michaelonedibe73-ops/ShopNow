@@ -173,11 +173,13 @@ if (themeToggle) {
           return;
         }
         if (saved.email === email && saved.password === password) {
-          msg.textContent = "✅ Welcome back!";
-          msg.style.color = "#0a7a3c";
-          setTimeout(() => {
-            window.location.href = "index.html";
-          }, 1000);
+  localStorage.setItem("shopnow_user", JSON.stringify(saved)); // <--- ADD THIS LINE
+  msg.textContent = "✅ Welcome back!";
+  msg.style.color = "#0a7a3c";
+  setTimeout(() => {
+    window.location.href = "index.html";
+  }, 1000);
+        }
         } else {
           msg.textContent = "⚠️ Wrong email or password.";
           msg.style.color = "#e53935";
