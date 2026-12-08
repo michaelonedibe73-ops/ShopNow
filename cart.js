@@ -146,7 +146,6 @@ function renderOutfits() {
   }
   items.forEach((p) => { clothingList.innerHTML += buildCardHTML(p); });
 }
-
 // ---------- Cart logic ----------
 function addToCart(id) {
   const product = products.find((p) => p.id === id);
@@ -315,7 +314,6 @@ function showToast() {
   setTimeout(() => toast.classList.remove("show"), 4000);
 }
 setTimeout(() => { showToast(); setInterval(showToast, 15000); }, 5000);
-
 // ---------- Product Modal ----------
 let modalProduct = null;
 let modalQty = 1;
@@ -403,21 +401,30 @@ function updateLoginUI() {
   const avatar = document.querySelector("#menu-avatar");
   const signInPrompt = document.querySelector("#sign-in-prompt");
 
+  if (signInPrompt) {
+    if (user) {
+      signInPrompt.style.display = "none";
+    } else {
+      signInPrompt.style.display = "block";
+    }
+  }
+
   if (!loginLink) return;
 
   if (user) {
-    if (signInPrompt) signInPrompt.style.display = "none";
     loginLink.style.display = "none";
-    userInfo.style.display = "block";
-    userName.textContent = "Hi, " + user.name;
-    avatar.textContent = user.name.charAt(0).toUpperCase();
-    avatar.style.background = "#1a73e8";
-    avatar.style.color = "white";
-    avatar.style.display = "flex";
-    avatar.style.alignItems = "center";
-    avatar.style.justifyContent = "center";
-    avatar.style.fontWeight = "bold";
-    avatar.style.fontSize = "20px";
+    if (userInfo) userInfo.style.display = "block";
+    if (userName) userName.textContent = "Hi, " + user.name;
+    if (avatar) {
+      avatar.textContent = user.name.charAt(0).toUpperCase();
+      avatar.style.background = "#1a73e8";
+      avatar.style.color = "white";
+      avatar.style.display = "flex";
+      avatar.style.alignItems = "center";
+      avatar.style.justifyContent = "center";
+      avatar.style.fontWeight = "bold";
+      avatar.style.fontSize = "20px";
+    }
     if (logoutBtn) {
       logoutBtn.addEventListener("click", (e) => {
         e.preventDefault();
@@ -427,11 +434,12 @@ function updateLoginUI() {
       });
     }
   } else {
-    if (signInPrompt) signInPrompt.style.display = "block";
     loginLink.style.display = "inline-block";
-    userInfo.style.display = "none";
-    avatar.textContent = "";
-    avatar.style.background = "#ccc";
+    if (userInfo) userInfo.style.display = "none";
+    if (avatar) {
+      avatar.textContent = "";
+      avatar.style.background = "#ccc";
+    }
   }
 }
 
@@ -459,7 +467,7 @@ function initCheckout() {
   }
 
   let total = 0;
-    cart.forEach((item) => {
+  cart.forEach((item) => {
     const lineTotal = item.price * item.qty;
     total += lineTotal;
     const li = document.createElement("li");
@@ -538,5 +546,12 @@ function initCheckout() {
   });
 }
 
-initCheckout();
-updateLoginUI();
+// ---------- INITIALIZATION ----------
+document.addEventListener("DOMContentLoaded", () => {
+  renderProducts(products.filter(p => p.category === "shoes"));
+  renderClothingSlider();
+  renderOutfits();
+  renderCart();
+  updateLoginUI();
+  initCheckout();
+});
