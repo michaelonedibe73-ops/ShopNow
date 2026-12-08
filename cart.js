@@ -55,30 +55,15 @@ function showToastMessage(text) {
   setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
-function saveCart() {
-  localStorage.setItem("shopnow_cart", JSON.stringify(cart));
-}
-
-function saveWishlist() {
-  localStorage.setItem("shopnow_wishlist", JSON.stringify(wishlist));
-}
+function saveCart() { localStorage.setItem("shopnow_cart", JSON.stringify(cart)); }
+function saveWishlist() { localStorage.setItem("shopnow_wishlist", JSON.stringify(wishlist)); }
 
 // ---------- Menu ----------
-function openMenu() {
-  nav.classList.add("active");
-  overlay.classList.add("show");
-}
-
-function closeTheMenu() {
-  nav.classList.remove("active");
-  overlay.classList.remove("show");
-}
-
-if (hamburger) hamburger.addEventListener("click", openMenu);
-if (closeMenu) closeMenu.addEventListener("click", closeTheMenu);
-if (overlay) overlay.addEventListener("click", closeTheMenu);
+if (hamburger) hamburger.addEventListener("click", () => { nav.classList.add("active"); overlay.classList.add("show"); });
+if (closeMenu) closeMenu.addEventListener("click", () => { nav.classList.remove("active"); overlay.classList.remove("show"); });
+if (overlay) overlay.addEventListener("click", () => { nav.classList.remove("active"); overlay.classList.remove("show"); });
 document.querySelectorAll("#menu a").forEach((link) => {
-  link.addEventListener("click", closeTheMenu);
+  link.addEventListener("click", () => { if(nav) nav.classList.remove("active"); if(overlay) overlay.classList.remove("show"); });
 });
 
 // ---------- Build one product card ----------
@@ -89,10 +74,7 @@ function buildCardHTML(p) {
     priceHTML += ` <s>$${p.oldPrice}</s> <span class="save">Save ${save}%</span>`;
   }
 
-  const tag = p.badge
-    ? `<span class="tag ${p.badge === "Sale" ? "sale" : ""}">${p.badge}</span>`
-    : "";
-
+  const tag = p.badge ? `<span class="tag ${p.badge === "Sale" ? "sale" : ""}">${p.badge}</span>` : "";
   const liked = wishlist.includes(p.id);
 
   return `
@@ -118,10 +100,7 @@ function buildCardHTML(p) {
 function renderProducts(list) {
   if (!productList) return;
   productList.innerHTML = "";
-  if (list.length === 0) {
-    productList.innerHTML = "<p>No products found.</p>";
-    return;
-  }
+  if (list.length === 0) { productList.innerHTML = "<p>No products found.</p>"; return; }
   list.forEach((p) => { productList.innerHTML += buildCardHTML(p); });
 }
 
@@ -129,10 +108,7 @@ function renderClothingSlider() {
   if (!clothingSliderList) return;
   const items = products.filter((p) => p.category === "clothing");
   clothingSliderList.innerHTML = "";
-  if (items.length === 0) {
-    clothingSliderList.innerHTML = "<p>No new clothing yet.</p>";
-    return;
-  }
+  if (items.length === 0) { clothingSliderList.innerHTML = "<p>No new clothing yet.</p>"; return; }
   items.forEach((p) => { clothingSliderList.innerHTML += buildCardHTML(p); });
 }
 
@@ -140,10 +116,7 @@ function renderOutfits() {
   if (!clothingList) return;
   const items = products.filter((p) => p.category === "outfits");
   clothingList.innerHTML = "";
-  if (items.length === 0) {
-    clothingList.innerHTML = "<p>No outfits available.</p>";
-    return;
-  }
+  if (items.length === 0) { clothingList.innerHTML = "<p>No outfits available.</p>"; return; }
   items.forEach((p) => { clothingList.innerHTML += buildCardHTML(p); });
 }
 // ---------- Cart logic ----------
@@ -151,11 +124,7 @@ function addToCart(id) {
   const product = products.find((p) => p.id === id);
   if (!product) return;
   const existing = cart.find((item) => item.id === id);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
-  }
+  if (existing) { existing.qty += 1; } else { cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 }); }
   saveCart();
   renderCart();
 }
@@ -175,12 +144,7 @@ function renderCart() {
         <button id="empty-shop-btn" class="empty-shop-btn">Shop Now</button>
       </li>`;
     const shopBtn = document.querySelector("#empty-shop-btn");
-    if (shopBtn) {
-      shopBtn.addEventListener("click", () => {
-        const shop = document.querySelector("#shop");
-        if (shop) shop.scrollIntoView({ behavior: "smooth" });
-      });
-    }
+    if (shopBtn) shopBtn.addEventListener("click", () => { const shop = document.querySelector("#shop"); if (shop) shop.scrollIntoView({ behavior: "smooth" }); });
   }
 
   cart.forEach((item, index) => {
@@ -214,18 +178,13 @@ function handleProductClick(e) {
     const cartSection = document.querySelector("#cart");
     if (cartSection) cartSection.scrollIntoView();
   }
-  if (viewBtn) { openModal(Number(viewBtn.dataset.id)); }
+  if (viewBtn) { if(typeof openModal === 'function') openModal(Number(viewBtn.dataset.id)); }
   if (wishBtn) {
     const id = Number(wishBtn.dataset.id);
     const p = products.find((x) => x.id === id);
     let added;
-    if (wishlist.includes(id)) {
-      wishlist = wishlist.filter((x) => x !== id);
-      added = false;
-    } else {
-      wishlist.push(id);
-      added = true;
-    }
+    if (wishlist.includes(id)) { wishlist = wishlist.filter((x) => x !== id); added = false; } 
+    else { wishlist.push(id); added = true; }
     wishBtn.classList.toggle("liked");
     wishBtn.textContent = wishlist.includes(id) ? "♥" : "♡";
     if (wishCount) wishCount.textContent = wishlist.length;
@@ -242,13 +201,13 @@ if (clothingList) clothingList.addEventListener("click", handleProductClick);
 // ---------- Slider arrows ----------
 const prevBtn = document.querySelector("#prev");
 const nextBtn = document.querySelector("#next");
-if (prevBtn && productList) { prevBtn.addEventListener("click", () => { productList.scrollBy({ left: -300, behavior: "smooth" }); }); }
-if (nextBtn && productList) { nextBtn.addEventListener("click", () => { productList.scrollBy({ left: 300, behavior: "smooth" }); }); }
+if (prevBtn && productList) prevBtn.addEventListener("click", () => productList.scrollBy({ left: -300, behavior: "smooth" }));
+if (nextBtn && productList) nextBtn.addEventListener("click", () => productList.scrollBy({ left: 300, behavior: "smooth" }));
 
 const prevClothing = document.querySelector("#prev-clothing");
 const nextClothing = document.querySelector("#next-clothing");
-if (prevClothing && clothingSliderList) { prevClothing.addEventListener("click", () => { clothingSliderList.scrollBy({ left: -300, behavior: "smooth" }); }); }
-if (nextClothing && clothingSliderList) { nextClothing.addEventListener("click", () => { clothingSliderList.scrollBy({ left: 300, behavior: "smooth" }); }); }
+if (prevClothing && clothingSliderList) prevClothing.addEventListener("click", () => clothingSliderList.scrollBy({ left: -300, behavior: "smooth" }));
+if (nextClothing && clothingSliderList) nextClothing.addEventListener("click", () => clothingSliderList.scrollBy({ left: 300, behavior: "smooth" }));
 
 // ---------- Search ----------
 const searchForm = document.querySelector("#search-form");
@@ -280,8 +239,7 @@ if (cartItems) {
     const btn = e.target.closest(".remove-btn");
     if (btn) {
       const index = Number(btn.dataset.index);
-      if (cart[index].qty > 1) { cart[index].qty -= 1; } 
-      else { cart.splice(index, 1); }
+      if (cart[index].qty > 1) { cart[index].qty -= 1; } else { cart.splice(index, 1); }
       saveCart();
       renderCart();
     }
@@ -290,7 +248,7 @@ if (cartItems) {
 
 // ---------- Clear cart ----------
 const clearCartBtn = document.querySelector("#clear-cart");
-if (clearCartBtn) { clearCartBtn.addEventListener("click", () => { cart = []; saveCart(); renderCart(); }); }
+if (clearCartBtn) clearCartBtn.addEventListener("click", () => { cart = []; saveCart(); renderCart(); });
 
 // ---------- Discount form ----------
 const discountForm = document.querySelector("#discount-form");
@@ -301,7 +259,6 @@ if (discountForm) {
     e.target.reset();
   });
 }
-
 // ---------- Demo popup ----------
 const cities = ["Lagos", "Abuja", "Ibadan", "Enugu", "Port Harcourt"];
 function showToast() {
@@ -314,6 +271,7 @@ function showToast() {
   setTimeout(() => toast.classList.remove("show"), 4000);
 }
 setTimeout(() => { showToast(); setInterval(showToast, 15000); }, 5000);
+
 // ---------- Product Modal ----------
 let modalProduct = null;
 let modalQty = 1;
@@ -342,13 +300,6 @@ function openModal(id) {
     priceHTML += ` <s>$${p.oldPrice}</s> <span class="save">Save ${save}%</span>`;
   }
   modalPrice.innerHTML = priceHTML;
-  trackRecentlyViewed(id);
-  renderReviews(p.id);
-  updateModalRating(p.id);
-  currentRating = 0;
-  document.querySelectorAll("#star-picker span").forEach((s) => s.classList.remove("active"));
-  const reviewText = document.querySelector("#review-text");
-  if (reviewText) reviewText.value = "";
   modal.classList.add("show");
   document.body.style.overflow = "hidden";
 }
@@ -362,12 +313,12 @@ function closeModal() {
 
 const modalCloseBtn = document.querySelector("#modal-close");
 if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
-if (modal) { modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); }); }
+if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
 
 const qtyMinus = document.querySelector("#qty-minus");
 const qtyPlus = document.querySelector("#qty-plus");
-if (qtyMinus) { qtyMinus.addEventListener("click", () => { if (modalQty > 1) { modalQty -= 1; qtyValue.textContent = modalQty; } }); }
-if (qtyPlus) { qtyPlus.addEventListener("click", () => { modalQty += 1; qtyValue.textContent = modalQty; }); }
+if (qtyMinus) qtyMinus.addEventListener("click", () => { if (modalQty > 1) { modalQty -= 1; qtyValue.textContent = modalQty; } });
+if (qtyPlus) qtyPlus.addEventListener("click", () => { modalQty += 1; qtyValue.textContent = modalQty; });
 
 const modalAdd = document.querySelector("#modal-add");
 if (modalAdd) {
@@ -401,14 +352,7 @@ function updateLoginUI() {
   const avatar = document.querySelector("#menu-avatar");
   const signInPrompt = document.querySelector("#sign-in-prompt");
 
-  if (signInPrompt) {
-    if (user) {
-      signInPrompt.style.display = "none";
-    } else {
-      signInPrompt.style.display = "block";
-    }
-  }
-
+  if (signInPrompt) { signInPrompt.style.display = user ? "none" : "block"; }
   if (!loginLink) return;
 
   if (user) {
@@ -436,10 +380,7 @@ function updateLoginUI() {
   } else {
     loginLink.style.display = "inline-block";
     if (userInfo) userInfo.style.display = "none";
-    if (avatar) {
-      avatar.textContent = "";
-      avatar.style.background = "#ccc";
-    }
+    if (avatar) { avatar.textContent = ""; avatar.style.background = "#ccc"; }
   }
 }
 
@@ -501,15 +442,7 @@ function initCheckout() {
     }
 
     const orderNumber = "SN-" + Date.now().toString().slice(-8);
-    const order = {
-      orderNumber,
-      date: new Date().toISOString(),
-      customer: { name, email, phone, address, city, state },
-      payment,
-      items: cart.slice(),
-      total
-    };
-
+    const order = { orderNumber, date: new Date().toISOString(), customer: { name, email, phone, address, city, state }, payment, items: cart.slice(), total };
     const orders = JSON.parse(localStorage.getItem("shopnow_orders")) || [];
     orders.push(order);
     localStorage.setItem("shopnow_orders", JSON.stringify(orders));
@@ -526,14 +459,8 @@ function initCheckout() {
       formData.append("items_ordered", itemsList);
       formData.append("order_total", "$" + total);
 
-      fetch("https://formspree.io/f/YOUR_ORDER_FORM_ID", {
-        method: "POST",
-        body: formData,
-        headers: { Accept: "application/json" }
-      });
-    } catch (err) {
-      console.log("Order email failed:", err);
-    }
+      fetch("https://formspree.io/f/YOUR_ORDER_FORM_ID", { method: "POST", body: formData, headers: { Accept: "application/json" } });
+    } catch (err) { console.log("Order email failed:", err); }
 
     cart = [];
     saveCart();
@@ -547,6 +474,7 @@ function initCheckout() {
 }
 
 // ---------- INITIALIZATION ----------
+// This waits for the page to load, then draws everything.
 document.addEventListener("DOMContentLoaded", () => {
   renderProducts(products.filter(p => p.category === "shoes"));
   renderClothingSlider();
